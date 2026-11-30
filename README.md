@@ -8,14 +8,25 @@ sent on to your speakers or headphones.
 
 ## Install
 
-Needs Linux, Go 1.24+, a C compiler and PipeWire.
-
-- Arch: `sudo pacman -S --needed go gcc pipewire`
-- Debian/Ubuntu: `sudo apt install golang gcc libpipewire-0.3-dev`
+Arch (installs through pacman, so `sudo pacman -Rns equrv` removes it):
 
 ```sh
-go build -o ~/.local/bin/equrv .
+git clone https://github.com/axshb/equrv && cd equrv/packaging/arch
+makepkg -si
 ```
+
+It'll be on the AUR once registration reopens.
+
+Elsewhere, build it inside the clone. Needs Go 1.24+, a C compiler and the
+PipeWire headers (Debian/Ubuntu: `sudo apt install golang gcc libpipewire-0.3-dev`).
+
+```sh
+git clone https://github.com/axshb/equrv && cd equrv
+go build -o bin/equrv .
+```
+
+Then use `./bin/equrv` wherever this README says `equrv`. Deleting the folder
+removes it.
 
 ## Run
 
@@ -39,8 +50,7 @@ hl.on("hyprland.start", function ()
 end)
 ```
 
-or with systemd: copy `contrib/systemd/equrv.service` to
-`~/.config/systemd/user/` and `systemctl --user enable --now equrv.service`.
+or, with the Arch package, `systemctl --user enable --now equrv.service`.
 
 ## Controls
 
