@@ -23,7 +23,7 @@ type filterLink struct {
 // filterConfig builds the filter-chain module arguments: a preamp followed by
 // ten peaking filters in series. The graph is mono; PipeWire runs one copy per
 // channel and both copies share the same controls.
-func filterConfig(target string, gains [10]float64, preamp float64) (string, error) {
+func filterConfig(gains [10]float64, preamp float64) (string, error) {
 	nodes := []filterNode{{Type: "builtin", Name: "preamp", Label: "linear", Control: map[string]float64{"Mult": preamp, "Add": 0}}}
 	links := []filterLink{}
 	previous := "preamp"
@@ -41,21 +41,23 @@ func filterConfig(target string, gains [10]float64, preamp float64) (string, err
 		"audio.channels":   2,
 		"audio.position":   []string{"FL", "FR"},
 		"filter.graph":     map[string]any{"nodes": nodes, "links": links},
-		// the sink applications play into
+		// a WirePlumber smart filter: the real output stays the default and
+		// WirePlumber sends audio meant for it through this sink first
 		"capture.props": map[string]any{
-			"node.name":        "equrv.input",
-			"node.description": "EQurv",
-			"media.class":      "Audio/Sink",
-			"node.virtual":     true,
-			"priority.session": 0,
+			"node.name":         "equrv.input",
+			"node.description":  "EQurv",
+			"media.class":       "Audio/Sink",
+			"node.virtual":      true,
+			"priority.session":  0,
+			"filter.smart":      true,
+			"filter.smart.name": "equrv",
+			// the output's volume is the only one that should apply
+			"channelmix.lock-volumes": true,
 		},
-		// the stream that plays the result into the hardware output
 		"playback.props": map[string]any{
-			"node.name":          "equrv.output",
-			"node.passive":       true,
-			"node.autoconnect":   true,
-			"target.object":      target,
-			"node.dont-fallback": true, // never fall back to the default, which may be EQurv itself
+			"node.name":         "equrv.output",
+			"node.passive":      true,
+			"stream.dont-remix": true,
 		},
 	}
 	b, err := json.Marshal(config)

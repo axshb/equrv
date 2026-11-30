@@ -9,12 +9,10 @@ import (
 
 const help = `equrv — terminal equalizer for PipeWire
 
-Start the daemon, then route audio to EQurv.
+Start the daemon and audio for your default output goes through the EQ.
 
   equrv [--theme NAME] [--theme-file FILE]   open the TUI
-  equrv --daemon [--target NAME]            run the PipeWire backend
-                                            (target defaults to your current output)
-  equrv outputs [--json]                    list hardware output targets
+  equrv --daemon                            run the PipeWire backend
   equrv status [--json]                     inspect backend and settings
   equrv band N set DB                       set band 1–10, from -12 to +12
   equrv band N adjust DB                    adjust a band (clamped)
@@ -49,8 +47,6 @@ func run(args []string, out io.Writer) error {
 		return err
 	case "daemon", "--daemon":
 		return cmdDaemon(args[1:])
-	case "outputs":
-		return cmdOutputs(args[1:], out)
 	case "status":
 		return cmdStatus(args[1:], out)
 	case "preset":

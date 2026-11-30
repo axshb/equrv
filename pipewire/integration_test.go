@@ -99,14 +99,9 @@ context.objects = [
 		t.Fatal(err)
 	}
 	defer b.Close()
-	target, err := b.PickOutput("equrv-test-output")
-	if err != nil {
-		t.Logf("available outputs: %+v", b.Outputs())
-		t.Fatal(err)
-	}
 	gains := [10]float64{2, 2.5, 1.5, .5, 0, 0, -.5, -1, -1, -.5}
 	preamp := math.Pow(10, -4.0/20)
-	if err := b.StartFilter(target.Name, gains, preamp); err != nil {
+	if err := b.StartFilter(gains, preamp); err != nil {
 		t.Fatal(err)
 	}
 	assertControls := func(wantGain, wantPreamp float64) {

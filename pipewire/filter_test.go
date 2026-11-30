@@ -7,7 +7,7 @@ import (
 )
 
 func TestFilterConfig(t *testing.T) {
-	args, err := filterConfig(`output "with quotes"`, [10]float64{}, 1)
+	args, err := filterConfig([10]float64{}, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,7 +19,7 @@ func TestFilterConfig(t *testing.T) {
 	if len(graph["nodes"].([]any)) != 11 || len(graph["links"].([]any)) != 10 {
 		t.Fatal("incomplete graph")
 	}
-	if !strings.Contains(args, `"node.dont-fallback":true`) {
-		t.Fatal("missing loop-prevention routing constraint")
+	if !strings.Contains(args, `"filter.smart":true`) || !strings.Contains(args, `"channelmix.lock-volumes":true`) {
+		t.Fatal("not set up as a volume-neutral smart filter")
 	}
 }

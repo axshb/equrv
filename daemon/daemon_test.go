@@ -48,11 +48,11 @@ func TestQueryDaemon(t *testing.T) {
 			return
 		}
 		defer conn.Close()
-		json.NewEncoder(conn).Encode(Status{Backend: "pipewire", Ready: true, Target: "test"})
+		json.NewEncoder(conn).Encode(Status{Backend: "pipewire", Ready: true, Sink: "test"})
 	}()
 	s := Query()
 	<-done
-	if !s.Ready || s.Target != "test" {
+	if !s.Ready || s.Sink != "test" {
 		t.Fatal(s)
 	}
 }
@@ -71,7 +71,7 @@ func TestDuplicateDaemon(t *testing.T) {
 	if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 		t.Fatal(err)
 	}
-	if err := Run(""); err == nil {
+	if err := Run(); err == nil {
 		t.Fatal("allowed duplicate daemon")
 	}
 }

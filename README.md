@@ -1,8 +1,8 @@
 # equrv
 
 A 10-band equalizer for PipeWire, with a terminal UI and CLI. A small daemon
-adds an output called **EQurv**; whatever you play into it gets equalized and
-sent on to your speakers or headphones.
+puts the EQ in front of your default output, so everything you play gets
+equalized and your volume keys keep working as before.
 
 ![equrv demo](contrib/demo.gif)
 
@@ -35,12 +35,9 @@ equrv --daemon   # the EQ, leave it running
 equrv            # the controls
 ```
 
-Then pick **EQurv** as the output in your mixer (pavucontrol, wiremix, …), or
-make it your default output.
-
-The daemon plays into your default output, or your main hardware output if the
-default is EQurv. To choose one: `equrv outputs`, then
-`equrv --daemon --target NAME`.
+Keep your speakers or headphones as the default output; WirePlumber routes
+their audio through EQurv and follows you when you switch outputs. Apps that
+are set to a specific device skip the EQ. Needs WirePlumber 0.5 or newer.
 
 Start on login with Hyprland (`hyprland.lua`):
 

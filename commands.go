@@ -5,12 +5,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"runtime"
 	"strconv"
 	"strings"
 
 	"equrv/daemon"
-	"equrv/pipewire"
 	"equrv/settings"
 	"equrv/tui"
 )
@@ -33,37 +31,10 @@ func cmdTUI(args []string) error {
 }
 
 func cmdDaemon(args []string) error {
-	flags := flag.NewFlagSet("equrv --daemon", flag.ContinueOnError)
-	target := flags.String("target", "", "hardware output name (defaults to your current output)")
-	if err := flags.Parse(args); err != nil {
-		return err
+	if len(args) != 0 {
+		return fmt.Errorf("usage: equrv --daemon")
 	}
-	if flags.NArg() != 0 {
-		return fmt.Errorf("usage: equrv --daemon [--target NAME]")
-	}
-	return daemon.Run(*target)
-}
-
-func cmdOutputs(args []string, out io.Writer) error {
-	asJSON, err := jsonFlag(args, "outputs")
-	if err != nil {
-		return err
-	}
-	runtime.LockOSThread()
-	pw, err := pipewire.Connect()
-	if err != nil {
-		return err
-	}
-	defer pw.Close()
-
-	outputs := pw.Outputs()
-	if asJSON {
-		return json.NewEncoder(out).Encode(outputs)
-	}
-	for _, output := range outputs {
-		fmt.Fprintf(out, "%s\n  %s\n", output.Description, output.Name)
-	}
-	return nil
+	return daemon.Run()
 }
 
 func cmdStatus(args []string, out io.Writer) error {
@@ -85,7 +56,7 @@ func cmdStatus(args []string, out io.Writer) error {
 
 	fmt.Fprintf(out, "backend: %s\n", backend.Backend)
 	if backend.Ready {
-		fmt.Fprintf(out, "sink: %s\ntarget: %s\n", backend.Sink, backend.Target)
+		fmt.Fprintf(out, "sink: %s\n", backend.Sink)
 	} else {
 		fmt.Fprintln(out, "audio backend unavailable; start equrv --daemon")
 	}

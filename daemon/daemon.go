@@ -25,7 +25,6 @@ type Status struct {
 	Ready   bool               `json:"ready"`
 	PID     int                `json:"pid,omitempty"`
 	Sink    string             `json:"sink,omitempty"`
-	Target  string             `json:"target,omitempty"`
 	Error   string             `json:"error,omitempty"`
 	Applied *settings.Settings `json:"applied,omitempty"`
 }
@@ -37,9 +36,9 @@ func setStatus(s Status) {
 	status.Store(&s)
 }
 
-func readyStatus(target string, applied settings.Settings, err error) Status {
+func readyStatus(applied settings.Settings, err error) Status {
 	applied.Presets = nil
-	s := Status{Backend: "pipewire", Ready: true, Sink: "equrv.input", Target: target, Applied: &applied}
+	s := Status{Backend: "pipewire", Ready: true, Sink: "equrv.input", Applied: &applied}
 	if err != nil {
 		s.Error = err.Error()
 	}
@@ -55,7 +54,7 @@ func runtimeDir() (string, error) {
 	return dir, os.MkdirAll(dir, 0700)
 }
 
-func Run(target string) error {
+func Run() error {
 	dir, err := runtimeDir()
 	if err != nil {
 		return err
@@ -84,8 +83,7 @@ func Run(target string) error {
 	runtime.LockOSThread() // PipeWire calls must stay on one thread
 
 	for {
-		// the first session pins target, so a later one never follows the default into EQurv itself
-		target, err = runSession(ctx, target)
+		err := runSession(ctx)
 		if ctx.Err() != nil {
 			return nil
 		}
@@ -93,7 +91,7 @@ func Run(target string) error {
 		if err != nil {
 			message = err.Error()
 		}
-		setStatus(Status{Backend: "reconnecting", Target: target, Error: message})
+		setStatus(Status{Backend: "reconnecting", Error: message})
 		fmt.Println(message + "; retrying in 1s")
 		select {
 		case <-ctx.Done():
@@ -116,60 +114,52 @@ func serveStatus(listener net.Listener) {
 }
 
 // runSession keeps the EQ in sync with state.json until PipeWire goes away.
-// It returns the output it played into, so a reconnect uses the same one.
-func runSession(ctx context.Context, target string) (string, error) {
+func runSession(ctx context.Context) error {
 	pw, err := pipewire.Connect()
 	if err != nil {
-		return target, err
+		return err
 	}
 	defer pw.Close()
-	output, err := pw.PickOutput(target)
-	if err != nil {
-		return target, err
-	}
 	s, err := settings.Read()
 	if err != nil {
-		return output.Name, err
+		return err
 	}
 	gains, preamp := controls(s)
-	if err := pw.StartFilter(output.Name, gains, preamp); err != nil {
-		return output.Name, err
+	if err := pw.StartFilter(gains, preamp); err != nil {
+		return err
 	}
 	applied := s
-	setStatus(readyStatus(output.Name, applied, nil))
-	fmt.Printf("EQurv ready → %s\nRoute applications to the EQurv output to hear the EQ. Desktop defaults are unchanged.\n", output.Description)
+	setStatus(readyStatus(applied, nil))
+	fmt.Println("EQurv ready. Audio for your default output now goes through it.")
 
 	// the TUI and CLI only write state.json, so poll it for changes
 	nextCheck := time.Now()
 	for ctx.Err() == nil {
 		if err := pw.Pump(10); err != nil {
-			return output.Name, err
+			return err
 		}
 		if time.Now().Before(nextCheck) {
 			continue
 		}
 		nextCheck = time.Now().Add(25 * time.Millisecond)
 
-		if _, err := pw.PickOutput(output.Name); err != nil {
-			return output.Name, err // output unplugged
-		}
 		s, err := settings.Read()
 		if err != nil {
 			// keep playing the last good settings rather than resetting
-			setStatus(readyStatus(output.Name, applied, err))
+			setStatus(readyStatus(applied, err))
 			continue
 		}
 		newGains, newPreamp := controls(s)
 		if newGains != gains || newPreamp != preamp {
 			if err := pw.SetControls(newGains, newPreamp); err != nil {
-				return output.Name, err
+				return err
 			}
 			gains, preamp = newGains, newPreamp
 		}
 		applied = s
-		setStatus(readyStatus(output.Name, applied, nil))
+		setStatus(readyStatus(applied, nil))
 	}
-	return output.Name, nil
+	return nil
 }
 
 // controls converts saved settings into live filter values: dB gains and a linear preamp.

@@ -11,7 +11,6 @@ package pipewire
 import "C"
 
 import (
-	"encoding/json"
 	"fmt"
 	"time"
 	"unsafe"
@@ -19,28 +18,12 @@ import (
 
 type Conn struct{ ptr *C.struct_eq_backend }
 
-type Output struct {
-	ID          uint32 `json:"id"`
-	Name        string `json:"name"`
-	Description string `json:"description"`
-	Priority    int    `json:"-"`
-}
-
 func Connect() (*Conn, error) {
 	ptr := C.eq_open()
 	if ptr == nil {
 		return nil, fmt.Errorf("connect to PipeWire: ensure PipeWire is running")
 	}
-	c := &Conn{ptr}
-	// give the list of outputs and the default output time to arrive
-	until := time.Now().Add(200 * time.Millisecond)
-	for time.Now().Before(until) {
-		if err := c.Pump(10); err != nil {
-			c.Close()
-			return nil, err
-		}
-	}
-	return c, nil
+	return &Conn{ptr}, nil
 }
 
 func (c *Conn) Close() {
@@ -55,55 +38,10 @@ func (c *Conn) Pump(timeoutMS int) error {
 	return nil
 }
 
-// Outputs lists hardware outputs only.
-func (c *Conn) Outputs() []Output {
-	outputs := []Output{}
-	for i := C.int(0); i < C.eq_sink_count(c.ptr); i++ {
-		outputs = append(outputs, Output{
-			ID:          uint32(C.eq_sink_id(c.ptr, i)),
-			Name:        C.GoString(C.eq_sink_name(c.ptr, i)),
-			Description: C.GoString(C.eq_sink_description(c.ptr, i)),
-			Priority:    int(C.eq_sink_priority(c.ptr, i)),
-		})
-	}
-	return outputs
-}
-
-// PickOutput finds the named output. With no name it uses the desktop default,
-// or the highest ranked hardware output when the default is virtual (e.g. EQurv itself).
-func (c *Conn) PickOutput(name string) (Output, error) {
-	outputs := c.Outputs()
-	if name != "" {
-		for _, out := range outputs {
-			if out.Name == name {
-				return out, nil
-			}
-		}
-		return Output{}, fmt.Errorf("output %q is unavailable or virtual; see equrv outputs", name)
-	}
-	if len(outputs) == 0 {
-		return Output{}, fmt.Errorf("no hardware audio output found")
-	}
-
-	var def struct {
-		Name string `json:"name"`
-	}
-	json.Unmarshal([]byte(C.GoString(C.eq_default_sink(c.ptr))), &def)
-	best := outputs[0]
-	for _, out := range outputs {
-		if out.Name == def.Name {
-			return out, nil
-		}
-		if out.Priority > best.Priority {
-			best = out
-		}
-	}
-	return best, nil
-}
-
-// StartFilter creates the EQurv sink, sending its output to target.
-func (c *Conn) StartFilter(target string, gains [10]float64, preamp float64) error {
-	args, err := filterConfig(target, gains, preamp)
+// StartFilter creates the EQurv sink. WirePlumber then routes audio for the
+// default output through it.
+func (c *Conn) StartFilter(gains [10]float64, preamp float64) error {
+	args, err := filterConfig(gains, preamp)
 	if err != nil {
 		return err
 	}
