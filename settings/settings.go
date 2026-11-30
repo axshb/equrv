@@ -25,13 +25,31 @@ type Preset struct {
 	Preamp float64     `json:"preamp_db"`
 }
 
-// gentle starting points, not device corrections or clipping protection
+// from Hapibits' 10-band presets (CC BY 4.0):
+// https://hapibits.com/echo/learn/best-10-band-equalizer-presets
+// each curve averages to about 0 dB, so they change tone without changing volume
 var Builtins = []Preset{
 	{Name: "flat"},
-	{Name: "warm", Gains: [10]float64{2, 2.5, 1.5, .5, 0, 0, -.5, -1, -1, -.5}, Preamp: -4},
-	{Name: "gentle bass", Gains: [10]float64{3, 3, 2, 1, 0, 0, 0, 0, 0, 0}, Preamp: -5},
-	{Name: "vocal", Gains: [10]float64{-1, -1, -.5, 0, 1, 2, 2, 1, 0, -.5}, Preamp: -4},
-	{Name: "soft treble", Gains: [10]float64{0, 0, 0, 0, 0, -.5, -1, -2, -3, -3}},
+	{Name: "normal", Gains: [10]float64{1.38, 1.03, -0.12, -0.68, -0.92, -0.92, -0.92, -0.71, 0.43, 1.42}},
+	{Name: "classical", Gains: [10]float64{1.33, 1.61, 0.79, -0.35, -0.91, -1.27, -1.65, -2.27, 0.85, 1.85}},
+	{Name: "dance", Gains: [10]float64{1.41, 3.15, 1.48, -0.79, -2.29, -2.79, -1.79, 0.21, 1.21, 0.21}},
+	{Name: "heavy metal", Gains: [10]float64{0.93, 2.69, 1.57, -1.27, -3.82, -2.85, -0.02, 2.3, 0.73, -0.27}},
+	{Name: "hip hop", Gains: [10]float64{2.31, 2.98, 1.12, -1.01, -2.15, -2.65, -1.65, -0.15, 0.85, 0.35}},
+	{Name: "jazz", Gains: [10]float64{0.24, 1.77, 2.15, 1.47, 0.33, -0.95, -2.25, -1.75, -0.25, -0.75}},
+	{Name: "pop", Gains: [10]float64{-0.4, 1.51, 0.98, -0.91, -2.41, -1.58, 0.59, 1.84, 0.81, -0.41}},
+	{Name: "rock", Gains: [10]float64{0.73, 2.49, 1.4, -0.87, -2.94, -2.96, -0.96, 1.54, 1.54, 0.04}},
+	{Name: "acoustic", Gains: [10]float64{-1.55, 0.9, 1.75, -0.14, -3.07, -2.31, -0.14, 1.86, 1.86, 0.86}},
+	{Name: "vocal boost", Gains: [10]float64{-3.55, -2.92, -2.15, -1.21, 0.15, 2.55, 3.55, 2.49, 1.05, 0.05}},
+	{Name: "bass boost", Gains: [10]float64{2.54, 4.45, 3.12, -0.01, -1.46, -1.73, -1.73, -1.73, -1.73, -1.73}},
+	{Name: "treble boost", Gains: [10]float64{-1.45, -1.45, -1.45, -1.45, -1.45, -0.95, 0.05, 2.05, 4.05, 2.05}},
+	{Name: "deep house", Gains: [10]float64{2.92, 3.6, 1.73, -0.52, -2.04, -2.54, -1.54, -0.04, -0.04, -1.54}},
+	{Name: "edm", Gains: [10]float64{2.08, 3.2, 1.24, -1.72, -2.72, -2.22, -0.72, 0.28, 0.78, -0.22}},
+	{Name: "r&b", Gains: [10]float64{1.46, 2.64, 1.26, -0.63, -2.33, -2.79, -1.23, 0.37, 0.87, 0.37}},
+	{Name: "dream", Gains: [10]float64{4.74, 5.27, 3.74, 2.04, 0.48, -0.66, -2.16, -3.66, -4.66, -5.16}},
+	{Name: "podcast", Gains: [10]float64{-4.51, -2.69, -0.8, -0.63, -0.32, 1.75, 3.45, 3.68, 0.54, -0.46}},
+	{Name: "reggae", Gains: [10]float64{2.02, 3.45, 1.87, -0.78, -2.38, -2.65, -1.09, 0.52, 0.02, -0.98}},
+	{Name: "country", Gains: [10]float64{-2.11, 0.05, 1.2, 0.29, -1.53, -1.51, 0.74, 2, 0.87, 0}},
+	{Name: "k-pop", Gains: [10]float64{0.78, 2.21, 0.67, -1.22, -2.62, -2.89, -0.28, 1.78, 1.28, 0.28}},
 }
 
 func Default() Settings {

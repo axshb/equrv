@@ -39,9 +39,9 @@ Right
 Down@120ms 6
 Sleep 1s
 
-# vocal preset
+# vocal boost preset
 Type "p" Sleep 700ms
-Down@400ms 3 Sleep 500ms
+Down@150ms 10 Sleep 600ms
 Enter Sleep 1.5s
 
 # bypass

@@ -64,7 +64,11 @@ or, with the Arch package, `systemctl --user enable --now equrv.service`.
 | ? | Help |
 | q | Quit |
 
-Preamp turns everything down before the EQ, so boosted bands don't clip.
+Preamp turns everything down before the EQ. If loud tracks crackle with a
+preset, lower it a little.
+
+The built-in presets are from [Hapibits' 10-band presets](https://hapibits.com/echo/learn/best-10-band-equalizer-presets)
+([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), with names lowercased.
 
 ## CLI
 

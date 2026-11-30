@@ -15,6 +15,7 @@ import (
 func TestBypassControls(t *testing.T) {
 	s := settings.Default()
 	s.Load(settings.Builtins[1])
+	s.Preamp = -4
 	gains, preamp := controls(s)
 	if gains != s.Gains || math.Abs(preamp-math.Pow(10, -4.0/20)) > 1e-10 {
 		t.Fatal("wrong preamp conversion")
