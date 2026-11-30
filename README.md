@@ -4,6 +4,8 @@ A 10-band equalizer for PipeWire, with a terminal UI and CLI. A small daemon
 adds an output called **EQurv**; whatever you play into it gets equalized and
 sent on to your speakers or headphones.
 
+![equrv demo](contrib/demo.gif)
+
 ## Install
 
 Needs Linux, Go 1.24+, a C compiler and PipeWire.
