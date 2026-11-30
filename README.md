@@ -32,7 +32,9 @@ default is EQurv. To choose one: `equrv outputs`, then
 Start on login with Hyprland (`hyprland.lua`):
 
 ```lua
-hl.exec_cmd("/home/YOU/.local/bin/equrv --daemon")
+hl.on("hyprland.start", function ()
+  hl.exec_cmd("equrv --daemon")
+end)
 ```
 
 or with systemd: copy `contrib/systemd/equrv.service` to
