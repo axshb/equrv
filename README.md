@@ -1,0 +1,86 @@
+# equrv
+
+A 10-band equalizer for PipeWire, with a terminal UI and CLI. A small daemon
+adds an output called **EQurv**; whatever you play into it gets equalized and
+sent on to your speakers or headphones.
+
+## Install
+
+Needs Linux, Go 1.24+, a C compiler and PipeWire.
+
+- Arch: `sudo pacman -S --needed go gcc pipewire`
+- Debian/Ubuntu: `sudo apt install golang gcc libpipewire-0.3-dev`
+
+```sh
+go build -o ~/.local/bin/equrv .
+```
+
+## Run
+
+```sh
+equrv --daemon   # the EQ, leave it running
+equrv            # the controls
+```
+
+Then pick **EQurv** as the output in your mixer (pavucontrol, wiremix, …), or
+make it your default output.
+
+The daemon plays into your default output, or your main hardware output if the
+default is EQurv. To choose one: `equrv outputs`, then
+`equrv --daemon --target NAME`.
+
+Start on login with Hyprland (`hyprland.lua`):
+
+```lua
+hl.exec_cmd("/home/YOU/.local/bin/equrv --daemon")
+```
+
+or with systemd: copy `contrib/systemd/equrv.service` to
+`~/.config/systemd/user/` and `systemctl --user enable --now equrv.service`.
+
+## Controls
+
+| Key | Action |
+| --- | --- |
+| ← / → or h / l | Select band |
+| ↑ / ↓ or k / j | Adjust 0.5 dB |
+| K / J | Adjust 0.1 dB |
+| [ / ] | Preamp |
+| p / s | Presets / save preset |
+| b | Bypass |
+| 0 / r | Reset band / flat |
+| Space | Hide details |
+| ? | Help |
+| q | Quit |
+
+Preamp turns everything down before the EQ, so boosted bands don't clip.
+
+## CLI
+
+```sh
+equrv preset list | load NAME | save NAME
+equrv band 3 set 2.5
+equrv band 3 adjust -0.5
+equrv preamp set -4
+equrv bypass toggle
+equrv status
+```
+
+## Themes
+
+`equrv --theme catppuccin`. Built in: `terminal` (default), `catppuccin`,
+`gruvbox`, `nord`, `tokyo-night`, `dracula`. Or your own with
+`--theme-file my-theme.json`:
+
+```json
+{ "accent": "#cba6f7", "muted": "#9399b2", "track": "#45475a" }
+```
+
+## Tests
+
+```sh
+go test -race ./...
+EQURV_INTEGRATION=1 go test -race ./pipewire   # uses a private PipeWire server
+```
+
+Settings and presets are stored in `~/.local/state/equrv/state.json`.
