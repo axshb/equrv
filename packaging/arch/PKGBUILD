@@ -1,5 +1,5 @@
 pkgname=equrv
-pkgver=0.2.0
+pkgver=0.2.1
 pkgrel=1
 pkgdesc='A 10-band PipeWire equalizer with a terminal UI'
 arch=('x86_64' 'aarch64')
@@ -8,7 +8,7 @@ license=('MIT')
 depends=('glibc' 'pipewire' 'wireplumber')
 makedepends=('go')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('86e98754f62dd82a6ef4264cd71be16e17a341fc28aa3bc0a8fe7fbf4569fa60')
+sha256sums=('12f7221dd5b318438e5bbb087f7eec07e1edeaa85da02e0202664f04aed599f8')
 
 build() {
   cd "$pkgname-$pkgver"
