@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"testing"
 
-	"equrv/settings"
+	"github.com/axshb/equrv/settings"
 )
 
 func TestBypassControls(t *testing.T) {

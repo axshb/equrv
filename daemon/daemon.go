@@ -15,8 +15,8 @@ import (
 	"syscall"
 	"time"
 
-	"equrv/pipewire"
-	"equrv/settings"
+	"github.com/axshb/equrv/pipewire"
+	"github.com/axshb/equrv/settings"
 )
 
 // Status is what the daemon reports over its socket to `equrv status` and the TUI.

@@ -16,3 +16,16 @@ jobs:
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...
+
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: cachix/install-nix-action@v31
+      # no-op once flake.lock is committed
+      - run: nix flake lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flake.lock
+          path: flake.lock
+      - run: nix build -L

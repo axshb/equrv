@@ -8,9 +8,9 @@ import (
 	"strconv"
 	"strings"
 
-	"equrv/daemon"
-	"equrv/settings"
-	"equrv/tui"
+	"github.com/axshb/equrv/daemon"
+	"github.com/axshb/equrv/settings"
+	"github.com/axshb/equrv/tui"
 )
 
 func cmdTUI(args []string) error {

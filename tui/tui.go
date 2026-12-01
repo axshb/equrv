@@ -7,8 +7,8 @@ import (
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
 
-	"equrv/daemon"
-	"equrv/settings"
+	"github.com/axshb/equrv/daemon"
+	"github.com/axshb/equrv/settings"
 )
 
 // screen is one of "" (the bands), "help", "presets" or "save"

@@ -17,16 +17,20 @@ makepkg -si
 
 It'll be on the AUR once registration reopens.
 
-Elsewhere, build it inside the clone. Needs Go 1.24+, a C compiler and the
-PipeWire headers (Debian/Ubuntu: `sudo apt install golang gcc libpipewire-0.3-dev`).
+Nix:
 
 ```sh
-git clone https://github.com/axshb/equrv && cd equrv
-go build -o bin/equrv .
+nix profile install github:axshb/equrv
 ```
 
-Then use `./bin/equrv` wherever this README says `equrv`. Deleting the folder
-removes it.
+Elsewhere, install it with Go. Needs Go 1.24+, a C compiler and the PipeWire
+headers (Debian/Ubuntu: `sudo apt install golang gcc libpipewire-0.3-dev`).
+
+```sh
+go install github.com/axshb/equrv@latest
+```
+
+It lands in `~/go/bin`; delete it from there to remove it.
 
 ## Run
 
